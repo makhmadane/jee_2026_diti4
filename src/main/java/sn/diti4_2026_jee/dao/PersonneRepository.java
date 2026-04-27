@@ -68,7 +68,9 @@ public class PersonneRepository {
     public List<Personne> getSearch(String data) {
         List<Personne> list = new ArrayList<>();
         db.getTransaction().begin();
-        List<Personne> resultat = db.createQuery("FROM Personne p where p.nom LIKE '%"+data+"%'",Personne.class).getResultList();
+        List<Personne> resultat = db.createQuery("FROM Personne p WHERE p.nom LIKE :data", Personne.class)
+                .setParameter("data", "%" + data + "%")
+                .getResultList();
         db.getTransaction().commit();
         for (Personne p : resultat) {
             Personne personne = new Personne();

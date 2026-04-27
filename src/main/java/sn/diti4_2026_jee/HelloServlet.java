@@ -9,15 +9,19 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.*;
 import jakarta.servlet.annotation.*;
 import sn.diti4_2026_jee.dao.PersonneRepository;
+import sn.diti4_2026_jee.dao.TypeRepository;
 import sn.diti4_2026_jee.model.Personne;
+import sn.diti4_2026_jee.model.Type;
 
 @WebServlet(name = "helloServlet", value = "/personne")
 public class HelloServlet extends HttpServlet {
 
-    private  PersonneRepository personneRepository ;
+    private PersonneRepository personneRepository;
+    private TypeRepository typeRepository;
 
     public void init() {
         personneRepository = new PersonneRepository();
+        typeRepository = new TypeRepository();
     }
 
 
@@ -30,9 +34,9 @@ public class HelloServlet extends HttpServlet {
 
         switch (action) {
             case "addPersonne":
-                dispatcher =  request.getRequestDispatcher("personne/add.jsp");
-                dispatcher.forward(request,response);
-
+                request.setAttribute("types", typeRepository.getAll());
+                dispatcher = request.getRequestDispatcher("personne/add.jsp");
+                dispatcher.forward(request, response);
                 break;
             case "deletePersonne":
                 id = Integer.parseInt(request.getParameter("id"));
@@ -43,8 +47,9 @@ public class HelloServlet extends HttpServlet {
                 id = Integer.parseInt(request.getParameter("id"));
                 Personne personne = personneRepository.getById(id);
                 request.setAttribute("personne", personne);
-                dispatcher =  request.getRequestDispatcher("personne/edit.jsp");
-                dispatcher.forward(request,response);
+                request.setAttribute("types", typeRepository.getAll());
+                dispatcher = request.getRequestDispatcher("personne/edit.jsp");
+                dispatcher.forward(request, response);
 
             default:
                 List<Personne> personnes = personneRepository.getAll();  //model
@@ -67,6 +72,10 @@ public class HelloServlet extends HttpServlet {
                    personne.setNom(req.getParameter("nom"));
                    personne.setPrenom(req.getParameter("prenom"));
                    personne.setAge(Integer.parseInt(req.getParameter("age")));
+                   String typeIdSave = req.getParameter("typeId");
+                   if (typeIdSave != null && !typeIdSave.isEmpty()) {
+                       personne.setType(typeRepository.getById(Integer.parseInt(typeIdSave)));
+                   }
                    this.personneRepository.add(personne);
                    resp.sendRedirect("?action=");
                    break;
@@ -76,6 +85,10 @@ public class HelloServlet extends HttpServlet {
                    personne1.setNom(req.getParameter("nom"));
                    personne1.setPrenom(req.getParameter("prenom"));
                    personne1.setAge(Integer.parseInt(req.getParameter("age")));
+                   String typeIdEdit = req.getParameter("typeId");
+                   if (typeIdEdit != null && !typeIdEdit.isEmpty()) {
+                       personne1.setType(typeRepository.getById(Integer.parseInt(typeIdEdit)));
+                   }
                    this.personneRepository.update(personne1);
                    resp.sendRedirect("?action=");
                    break;

@@ -5,16 +5,11 @@ import lombok.*;
 import javax.persistence.*;
 
 @Entity
-/*@Getter
-@Setter
-@ToString
-@RequiredArgsConstructor*/
-@RequiredArgsConstructor
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-
 public class Personne {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
@@ -23,11 +18,16 @@ public class Personne {
     @Column
     @NonNull
     private String nom;
+
     @Column
     @NonNull
     private String prenom;
+
     @Column
     @NonNull
     private int age;
 
+    @ManyToOne
+    @JoinColumn(name = "type_id")
+    private Type type;
 }

@@ -23,7 +23,7 @@
                     <a class="nav-link active" aria-current="page" href="?action=">Liste des personnes</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#">Liste des types</a>
+                    <a class="nav-link" href="/personne/type?action=">Liste des types</a>
                 </li>
 
             </ul>
