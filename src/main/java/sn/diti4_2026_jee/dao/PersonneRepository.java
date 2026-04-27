@@ -1,87 +1,87 @@
 package sn.diti4_2026_jee.dao;
 
-
 import sn.diti4_2026_jee.model.JPAUtil;
 import sn.diti4_2026_jee.model.Personne;
 
 import javax.persistence.EntityManager;
-import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.List;
 
 public class PersonneRepository {
 
-    private EntityManager db;
-    public PersonneRepository() {
-        db = JPAUtil
-                .getEntityManagerFactory()
-                .createEntityManager(); ;
+    private EntityManager em() {
+        return JPAUtil.getEntityManagerFactory().createEntityManager();
     }
 
-    public List<Personne> getAll()  {
-        List<Personne> list = new ArrayList<>();
-        db.getTransaction().begin();
-        List<Personne> resultat = db.createQuery("FROM Personne",Personne.class).getResultList();
-        db.getTransaction().commit();
-        for (Personne p : resultat) {
-            Personne personne = new Personne();
-            personne.setId(p.getId());
-            personne.setAge(p.getAge());
-            personne.setNom(p.getNom());
-            personne.setPrenom(p.getPrenom());
-
-            list.add(personne);
+    public List<Personne> getAll() {
+        EntityManager em = em();
+        try {
+            em.getTransaction().begin();
+            List<Personne> list = em.createQuery("FROM Personne", Personne.class).getResultList();
+            em.getTransaction().commit();
+            return list;
+        } finally {
+            em.close();
         }
-        return  list;
-    }
-    public void add(Personne personne)  {
-        db.getTransaction().begin();
-        db.persist(personne);
-        db.getTransaction().commit();
-    }
-    public void update(Personne personne)  {
-        db.getTransaction().begin();
-        Personne personneORM = getById(personne.getId());
-        personneORM.setNom(personne.getNom());
-        personneORM.setPrenom(personne.getPrenom());
-        personneORM.setAge(personne.getAge());
-        db.getTransaction().commit();
-    }
-
-
-    public void delete(int id)  {
-
-        db.getTransaction().begin();
-        Personne personne = this.getById(id);
-        db.remove(personne);
-        db.getTransaction().commit();
-
     }
 
     public Personne getById(int id) {
+        EntityManager em = em();
+        try {
+            return em.find(Personne.class, id);
+        } finally {
+            em.close();
+        }
+    }
 
-           Personne personne =  db.find(Personne.class,id);
+    public void add(Personne personne) {
+        EntityManager em = em();
+        try {
+            em.getTransaction().begin();
+            em.persist(personne);
+            em.getTransaction().commit();
+        } finally {
+            em.close();
+        }
+    }
 
-        return personne;
+    public void update(Personne personne) {
+        EntityManager em = em();
+        try {
+            em.getTransaction().begin();
+            Personne managed = em.find(Personne.class, personne.getId());
+            managed.setNom(personne.getNom());
+            managed.setPrenom(personne.getPrenom());
+            managed.setAge(personne.getAge());
+            managed.setType(personne.getType());
+            em.getTransaction().commit();
+        } finally {
+            em.close();
+        }
+    }
+
+    public void delete(int id) {
+        EntityManager em = em();
+        try {
+            em.getTransaction().begin();
+            Personne personne = em.find(Personne.class, id);
+            em.remove(personne);
+            em.getTransaction().commit();
+        } finally {
+            em.close();
+        }
     }
 
     public List<Personne> getSearch(String data) {
-        List<Personne> list = new ArrayList<>();
-        db.getTransaction().begin();
-        List<Personne> resultat = db.createQuery("FROM Personne p WHERE p.nom LIKE :data", Personne.class)
-                .setParameter("data", "%" + data + "%")
-                .getResultList();
-        db.getTransaction().commit();
-        for (Personne p : resultat) {
-            Personne personne = new Personne();
-            personne.setId(p.getId());
-            personne.setAge(p.getAge());
-            personne.setNom(p.getNom());
-            personne.setPrenom(p.getPrenom());
-
-            list.add(personne);
+        EntityManager em = em();
+        try {
+            em.getTransaction().begin();
+            List<Personne> list = em.createQuery("FROM Personne p WHERE p.nom LIKE :data", Personne.class)
+                    .setParameter("data", "%" + data + "%")
+                    .getResultList();
+            em.getTransaction().commit();
+            return list;
+        } finally {
+            em.close();
         }
-        return  list;
     }
-
 }

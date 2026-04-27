@@ -1,8 +1,8 @@
 <%@include file="../header.jsp" %>
-<%@page import="java.util.*, sn.diti4_2026_jee.model.Personne" %>
+<%@page import="java.util.*, sn.diti4_2026_jee.dto.PersonneDTO" %>
 
 <%
-    List<Personne> list = (List<Personne>) request.getAttribute("personnes");
+    List<PersonneDTO> list = (List<PersonneDTO>) request.getAttribute("personnes");
 %>
 
 <div class="container">
@@ -17,14 +17,14 @@
             <th>Options</th>
         </tr>
         <%
-            for (Personne p : list) {
+            for (PersonneDTO p : list) {
         %>
         <tr>
             <td><%= p.getId() %></td>
             <td><%= p.getNom() %></td>
             <td><%= p.getPrenom() %></td>
             <td><%= p.getAge() %></td>
-            <td><%= p.getType() != null ? p.getType().getLibelle() : "-" %></td>
+            <td><%= p.getTypeLibelle() != null ? p.getTypeLibelle() : "-" %></td>
             <td>
                 <a class="btn btn-danger" href="?action=deletePersonne&id=<%= p.getId() %>">Delete</a>
                 <a class="btn btn-primary" href="?action=updatePersonne&id=<%= p.getId() %>">Update</a>

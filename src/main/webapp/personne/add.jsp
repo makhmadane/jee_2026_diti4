@@ -1,8 +1,8 @@
 <%@include file="../header.jsp" %>
-<%@page import="java.util.*, sn.diti4_2026_jee.model.Type" %>
+<%@page import="java.util.*, sn.diti4_2026_jee.dto.TypeDTO" %>
 
 <%
-    List<Type> types = (List<Type>) request.getAttribute("types");
+    List<TypeDTO> types = (List<TypeDTO>) request.getAttribute("types");
 %>
 <div class="container">
     <form action="?action=savePersonne" method="post">
@@ -19,7 +19,7 @@
         <select name="typeId" id="typeId" class="form-control">
             <option value="">-- Sélectionner un type --</option>
             <%
-                for (Type t : types) {
+                for (TypeDTO t : types) {
             %>
             <option value="<%= t.getId() %>"><%= t.getLibelle() %></option>
             <%
